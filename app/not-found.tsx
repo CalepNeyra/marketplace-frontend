@@ -1,0 +1,1 @@
+import Link from "next/link"; export default function NotFound(){return <div className="wrap empty detailerror"><span className="eyebrow">ERROR 404</span><h1>Producto no encontrado</h1><p>Es posible que ya no esté disponible.</p><Link className="button dark" href="/#catalogo">Volver al catálogo</Link></div>}

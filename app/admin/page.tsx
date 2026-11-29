@@ -1,0 +1,1 @@
+export const instant=false;import Dashboard from "@/features/admin/Dashboard";import {requireUser} from "@/shared/lib/session";export default async function Admin(){await requireUser(true);return <Dashboard/>}

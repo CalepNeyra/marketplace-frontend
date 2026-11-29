@@ -1,0 +1,1 @@
+import type {Category} from "@/features/categories/types";export type Product={id:number;nombre:string;precio:string|number;descripcion:string|null;CategoryId:number|null;ImageUrl:string|null;Category:Category|null;createdAt:string;updatedAt:string};export type ProductInput={nombre:string;precio:number;descripcion:string;CategoryId?:number|null;ImageUrl?:string|null};

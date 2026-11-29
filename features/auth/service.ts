@@ -1,0 +1,2 @@
+import {request} from "@/shared/lib/api";import type {User} from "./types";
+export const auth={login:(email:string,password:string)=>request<User>("/auth/login",{method:"POST",body:JSON.stringify({email,password})}),register:(nombre:string,email:string,password:string)=>request<User>("/auth/register",{method:"POST",body:JSON.stringify({nombre,email,password})}),me:()=>request<User>("/auth/me"),logout:()=>request<null>("/auth/logout",{method:"POST"})};

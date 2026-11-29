@@ -1,0 +1,2 @@
+import "server-only";import {cookies} from "next/headers";import {redirect} from "next/navigation";import {COOKIE,getUser} from "./server-api";
+export async function requireUser(admin=false){const token=(await cookies()).get(COOKIE)?.value;if(!token)redirect("/login");const result=await getUser(token);if(result.unavailable)throw new Error("Servicio temporalmente no disponible");if(!result.user)redirect("/login");if(admin&&result.user.Role.nombre!=="ADMIN")redirect("/");return result.user}

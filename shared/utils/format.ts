@@ -1,0 +1,2 @@
+export const money = (value: number | string) => new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" }).format(Number(value));
+export const date = (value: string) => new Intl.DateTimeFormat("es-PE", {dateStyle:"medium"}).format(new Date(value));

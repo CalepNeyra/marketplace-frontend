@@ -1,0 +1,25 @@
+"use client";
+import {useEffect,useState} from "react";import Link from "next/link";import {products} from "./service";import {categories} from "@/features/categories/service";import type {Product} from "./types";import type {Category} from "@/features/categories/types";import {money} from "@/shared/utils/format";
+const illustrativeImages: Record<number, string> = {
+  2: "/images/products/laptop-rog-strix-g16.webp",
+  3: "/images/products/iphone-16.webp",
+   8: "/images/products/monitor-asus-tuf-27.webp",
+   9: "/images/products/kingston-ssd-nvme.webp",
+};
+function ImageWithFallback({url,fallback,name}:{url?:string|null;fallback?:string;name?:string}) {
+  const [failed,setFailed]=useState<string[]>([]);
+  const src=[url,fallback].find(candidate=>candidate&&!failed.includes(candidate));
+  let illustrative=false;
+  if(src) { try { illustrative=Object.values(illustrativeImages).includes(new URL(src,"http://local.invalid").pathname); } catch { illustrative=false; } }
+  return <div className="productvisual" title={illustrative?"Imagen ilustrativa generada":undefined}>{src?<>
+    {/* La URL puede pertenecer al catálogo externo; se muestra sin pasarla por un optimizador remoto. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={src} alt={`${illustrative?"Representación ilustrativa de ":""}${name||"Producto"}`} onError={()=>setFailed(current=>[...current,src])}/>
+    {illustrative&&<span className="illustration-label">Imagen ilustrativa</span>}
+  </>:<><div className="visualshape" aria-hidden="true"><span>✳</span></div><small>DIGITAL / ESSENTIALS</small></>}</div>;
+}
+export function ProductVisual({url,name,id}:{url?:string|null;name?:string;id?:number}) {
+  const fallback=id===undefined?undefined:illustrativeImages[id];
+  return <ImageWithFallback key={`${url||""}|${fallback||""}`} url={url} fallback={fallback} name={name}/>;
+}
+export default function Catalog(){const [items,setItems]=useState<Product[]>([]);const [cats,setCats]=useState<Category[]>([]);const [category,setCategory]=useState(0);const [search,setSearch]=useState("");const [sort,setSort]=useState("nombre");const [status,setStatus]=useState<"loading"|"error"|"ready">("loading");const [attempt,setAttempt]=useState(0);useEffect(()=>{let active=true;Promise.all([products.list(category||undefined),categories.list()]).then(([items,cats])=>{if(active){setItems(items);setCats(cats);setStatus("ready")}}).catch(()=>{if(active)setStatus("error")});return()=>{active=false}},[category,attempt]);const visible=items.filter(x=>x.nombre.toLocaleLowerCase().includes(search.toLocaleLowerCase())).sort((a,b)=>sort==="asc"?Number(a.precio)-Number(b.precio):sort==="desc"?Number(b.precio)-Number(a.precio):a.nombre.localeCompare(b.nombre));return <section className="wrap catalog" id="catalogo"><div className="sectionhead"><div><span className="eyebrow">EXPLORA DIGITALHUB</span><h2>Encuentra tu próximo favorito.</h2><p>Descubre tecnología pensada para acompañarte.</p></div><span className="count">{status==="ready"?`${visible.length} productos`:"Catálogo"}</span></div><div className="catalogfilters"><div className="filterchips"><button aria-pressed={category===0} onClick={()=>{if(category!==0){setStatus("loading");setCategory(0)}}}>Todos</button>{cats.map(c=><button key={c.id} aria-pressed={category===c.id} onClick={()=>{if(category!==c.id){setStatus("loading");setCategory(c.id)}}}>{c.nombre}</button>)}</div><div className="controls"><input aria-label="Buscar por nombre" placeholder="Buscar producto..." value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Ordenar por" value={sort} onChange={e=>setSort(e.target.value)}><option value="nombre">Nombre</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select><button className="button secondary" onClick={()=>{setSearch("");setSort("nombre");if(category){setStatus("loading");setCategory(0)}}}>Limpiar</button></div></div>{status==="loading"?<div className="grid">{[1,2,3,4].map(n=><div className="skeleton" key={n}/>)}</div>:status==="error"?<div className="empty" role="alert"><h3>No pudimos cargar el catálogo</h3><p>Comprueba que el servidor esté disponible e inténtalo de nuevo.</p><button className="button secondary" onClick={()=>{setStatus("loading");setAttempt(attempt+1)}}>Reintentar</button></div>:visible.length===0?<div className="empty"><h3>No hay resultados.</h3><p>Prueba con otra búsqueda o categoría.</p></div>:<div className="grid">{visible.map(item=><article className="card" key={item.id}><ProductVisual id={item.id} url={item.ImageUrl} name={item.nombre}/><div className="cardbody"><span className="cardlabel">{item.Category?.nombre||"TECNOLOGÍA"} · DIGITALHUB</span><h3>{item.nombre}</h3><p>{item.descripcion||"Descubre más sobre este producto."}</p><div className="cardbottom"><strong>{money(item.precio)}</strong><Link href={`/products/${item.id}`} aria-label={`Ver detalles de ${item.nombre}`}>Ver detalle ↗</Link></div></div></article>)}</div>}</section>}
