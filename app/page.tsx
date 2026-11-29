@@ -1,5 +1,22 @@
-export const instant=false;
-import {requireUser} from "@/shared/lib/session";
+export const instant = false;
+
 import Link from "next/link";
 import Catalog from "@/features/products/Catalog";
-export default async function Home(){await requireUser();return <><section className="hero wrap"><div className="herocopy"><span className="heroeyebrow"><i/> TECNOLOGÍA PARA TU MUNDO</span><h1>Lo digital se siente más cerca.</h1><p>Descubre tecnología que acompaña tus ideas, tus proyectos y todo lo que viene.</p><Link className="button light" href="/#catalogo">Explorar catálogo <span>↗</span></Link><div className="heronote">DIGITALHUB <span> / </span> CONECTAMOS TECNOLOGÍA CONTIGO</div></div><div className="heroart" role="img" aria-label="Composición ilustrativa de productos tecnológicos"/></section><section className="wrap benefits"><div><span>01 / DESCUBRE</span><h3>Catálogo tecnológico</h3><p>Explora productos para tu mundo digital.</p></div><div><span>02 / ENCUENTRA</span><h3>Variedad para elegir</h3><p>Encuentra opciones para cada momento.</p></div><div><span>03 / CONECTA</span><h3>Simple e intuitivo</h3><p>Una experiencia clara de principio a fin.</p></div></section><Catalog/><section className="wrap bottomcta"><div><span className="eyebrow">DIGITALHUB / TECNOLOGÍA CONTIGO</span><h2>Las buenas ideas empiezan aquí.</h2><p>Explora nuestro catálogo y encuentra lo que sigue.</p></div><Link className="button dark" href="/#catalogo">Volver al catálogo ↗</Link></section></>}
+import { requireUser } from "@/shared/lib/session";
+
+export default async function Home() {
+  await requireUser();
+
+  return <>
+    <section className="hero wrap">
+      <div className="herocopy">
+        <span className="heroeyebrow"><i /> VOLT ANDINO</span>
+        <h1>Tecnología para tu escritorio</h1>
+        <p>Encuentra equipos y accesorios para estudiar, trabajar y disfrutar tu tiempo libre.</p>
+        <Link className="button light" href="/#catalogo">Explorar catálogo <span>↗</span></Link>
+      </div>
+      <div className="heroart" aria-hidden="true" />
+    </section>
+    <Catalog />
+  </>;
+}
